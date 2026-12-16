@@ -23,13 +23,31 @@
     function trackGA(eventName, eventParams) {
       try {
         window.dataLayer = window.dataLayer || [];
-        var payload = Object.assign({ event: eventName }, eventParams || {});
+        var extra = Object.assign({}, eventParams || {});
+        var refCode = sessionStorage.getItem('ga_ref_code');
+        if (refCode) extra.ref_code = refCode;
+        var payload = Object.assign({ event: eventName }, extra);
         window.dataLayer.push(payload);
         if (typeof gtag === 'function') {
-          gtag('event', eventName, eventParams || {});
+          gtag('event', eventName, extra);
         }
       } catch (e) {}
     }
+
+    (function() {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var refCode = params.get('utm_campaign') || params.get('ref');
+        if (refCode) {
+          sessionStorage.setItem('ga_ref_code', refCode);
+          setTimeout(function() {
+            try {
+              window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
+            } catch (e) {}
+          }, 1500);
+        }
+      } catch (e) {}
+    })();
   </script>
 
   <style>
